@@ -51,7 +51,7 @@ move_nim_compiler() {
 extract_zip() {
   zip_file="$1"
   shift
-  sysdir="$(cygpath -S 2>/dev/null)" || sysdir=""
+  sysdir="$(cygpath -S 2> /dev/null)" || sysdir=""
   if [[ -z "$sysdir" || ! -x "$sysdir/tar.exe" ]]; then
     err "System32 tar.exe not found; cannot extract $zip_file"
     exit 1
