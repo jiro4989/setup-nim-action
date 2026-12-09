@@ -45,6 +45,20 @@ move_nim_compiler() {
   mv "$src_dir" "$dst_dir"
 }
 
+# Extract a zip archive on Windows. Git for Windows no longer ships unzip
+# (since 2.56.1.windows.2) and its GNU tar cannot read zip, so use the bsdtar
+# that Windows ships in System32. Remaining arguments are passed to tar.
+extract_zip() {
+  zip_file="$1"
+  shift
+  sysdir="$(cygpath -S 2>/dev/null)" || sysdir=""
+  if [[ -z "$sysdir" || ! -x "$sysdir/tar.exe" ]]; then
+    err "System32 tar.exe not found; cannot extract $zip_file"
+    exit 1
+  fi
+  "$sysdir/tar.exe" -xf "$zip_file" "$@"
+}
+
 # Build Nimble from a specific commit and replace the bundled binary.
 # https://github.com/status-im/nimbus-build-system/blob/d82132fa4b47e1721657faee4737a1f92df0c994/scripts/build_nim.sh#L209-L242
 install_custom_nimble() {
@@ -163,11 +177,7 @@ if [[ "$nim_version" = "devel" ]]; then
     mkdir -p outfiles
     case "$asset_name" in
       *.zip)
-        unzip -q "$asset_name" -d outfiles
-        # strip the single top-level directory (same as tar --strip-components=1)
-        top_dir="$(find outfiles -mindepth 1 -maxdepth 1 -type d)"
-        mv "$top_dir"/* outfiles/
-        rmdir "$top_dir"
+        extract_zip "$asset_name" -C outfiles --strip-components=1
         ;;
       *)
         tar xf "$asset_name" -C outfiles --strip-components=1
@@ -205,7 +215,7 @@ arch="x64"
 if [[ "$os" = Windows ]]; then
   download_url="https://nim-lang.org/download/nim-${nim_version}_${arch}.zip"
   curl "${CURL_OPTION[@]}" "${download_url}" > nim.zip
-  unzip -q nim.zip
+  extract_zip nim.zip
   rm -f nim.zip
 elif [[ "$os" = "Linux" && "$HOSTTYPE" = "x86_64" ]]; then
   download_url="https://nim-lang.org/download/nim-${nim_version}-linux_${arch}.tar.xz"
