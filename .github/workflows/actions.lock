@@ -10,7 +10,7 @@ workflows:
         - 'haya14busa/action-update-semver@v1.5.1'
     '.github/workflows/schedule.yml':
         - 'actions/checkout@v7.0.1'
-        - 'jiro4989/setup-nim-action@v2.3.0'
+        - 'jiro4989/setup-nim-action@v2.5.1'
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'
         - 'cachix/install-nix-action@v31.11.5'
@@ -52,5 +52,10 @@ dependencies:
     'jiro4989/setup-nim-action@v2.3.0':
         ref: 'v2.3.0'
         commit: 'sha1-cb1fc1270b117457dd0d9f610ec981fad3369cec'
+        owner_id: 13825004
+        repo_id: 221683538
+    'jiro4989/setup-nim-action@v2.5.1':
+        ref: 'v2.5.1'
+        commit: 'sha1-08957181dc5baf5f8446497598f798020a03e66a'
         owner_id: 13825004
         repo_id: 221683538
